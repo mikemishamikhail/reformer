@@ -14,6 +14,7 @@ class Program
             string xsltPath = @"C:\Users\MTochilkin\Desktop\reformer\XSLTFile1.xslt";
             string outputPath = @"C:\Users\MTochilkin\Desktop\reformer\result\Employees.xml";
             string inputPath = "";
+            string data1Path = @"C:\Users\MTochilkin\Desktop\reformer\source\Data1.xml";
 
             if (File.Exists(@"C:\Users\MTochilkin\Desktop\reformer\source\Data1.xml"))
             {
@@ -60,6 +61,23 @@ class Program
             }
 
             doc.Save(outputPath);
+
+            XDocument inputDoc = XDocument.Load(data1Path);
+            XElement rootPay = inputDoc.Element("Pay");
+
+            if (rootPay != null)
+            {
+                double totalPayAmount = rootPay.Descendants("item")
+                    .Select(i => (string?)i.Attribute("amount") ?? "")
+                    .Select(val => val.Replace(",", ".").Trim())
+                    .Select(val => double.TryParse(val, NumberStyles.Any, CultureInfo.InvariantCulture, out double res) ? res : 0)
+                    .Sum();
+
+                rootPay.SetAttributeValue("totalAmount", totalPayAmount.ToString(CultureInfo.InvariantCulture));
+
+                inputDoc.Save(data1Path);
+            }
+            
         }
         catch (XsltException ex)
         {
