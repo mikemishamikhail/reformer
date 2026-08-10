@@ -187,7 +187,7 @@ namespace EmployeeReformerGUI
 
             foreach (var group in monthGroups)
             {
-                monthTable.Rows.Add(group.Month, group.TotalAmount.ToString("F2", CultureInfo.InvariantCulture));
+                monthTable.Rows.Add(group.Month, group.TotalAmount.ToString(CultureInfo.InvariantCulture));
             }
             dgvMonths.DataSource = monthTable;
         }
