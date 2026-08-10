@@ -1,12 +1,8 @@
 {
   "ExpandedNodes": [
     "",
-    "\\project",
-    "\\project\\bin",
-    "\\project\\bin\\Debug",
-    "\\project\\bin\\Debug\\net8.0",
-    "\\result",
-    "\\source"
+    "\\project"
   ],
+  "SelectedNode": "\\project\\Program.cs",
   "PreviewInSolutionExplorer": true
 }
