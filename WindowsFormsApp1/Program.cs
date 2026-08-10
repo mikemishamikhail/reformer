@@ -163,22 +163,31 @@ namespace EmployeeReformerGUI
             monthTable.Columns.Add("total");
 
             var monthGroups = doc.Descendants("salary")
-                .Select(s => new
+            .Select(s => 
+            {
+                XAttribute mountAttr = s.Attribute("mount");
+                XAttribute amountAttr = s.Attribute("amount");
+
+                string mStr = mountAttr != null ? mountAttr.Value : "";
+                string aStr = amountAttr != null ? amountAttr.Value : "";
+
+                return new
                 {
-                    Month = (string)s.Attribute("mount") ?? "",
-                    Amount = double.TryParse(((string)s.Attribute("amount") ?? "").Replace(",", "."), NumberStyles.Any, CultureInfo.InvariantCulture, out double res) ? res : 0
-                })
-                .GroupBy(s => s.Month)
-                .Select(g => new
-                {
-                    Month = g.Key,
-                    TotalAmount = g.Sum(x => x.Amount)
-                })
-                .OrderBy(g => g.Month);
+                    Month = mStr,
+                    Amount = double.TryParse(aStr.Replace(",", "."), NumberStyles.Any, CultureInfo.InvariantCulture, out double res) ? res : 0
+                };
+            })
+        .GroupBy(s => s.Month)
+        .Select(g => new
+        {
+            Month = g.Key,
+            TotalAmount = g.Sum(x => x.Amount)
+        })
+        .OrderBy(g => g.Month);
 
             foreach (var group in monthGroups)
             {
-                monthTable.Rows.Add(group.Month, group.TotalAmount.ToString(CultureInfo.InvariantCulture));
+                monthTable.Rows.Add(group.Month, group.TotalAmount.ToString("F2", CultureInfo.InvariantCulture));
             }
             dgvMonths.DataSource = monthTable;
         }
