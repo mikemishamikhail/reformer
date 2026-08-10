@@ -2,6 +2,8 @@
 using System.IO;
 using System.Xml;
 using System.Xml.Xsl;
+using System.Xml.Linq;
+using System.Globalization;
 
 class Program
 {
@@ -41,6 +43,23 @@ class Program
             {
                 xsltProcessor.Transform(inputPath, writer);
             }
+
+            XDocument doc = XDocument.Load(outputPath);
+
+            var employees = doc.Descendants("Employee");
+
+            foreach (var employee in employees)
+            {
+                double totalSalary = employee.Elements("salary")
+                    .Select(s => (string)s.Attribute("amount") ?? "")
+                    .Select(val => val?.Replace(",", ".").Trim())
+                    .Select(val => double.TryParse(val, NumberStyles.Any, CultureInfo.InvariantCulture, out double res) ? res : 0)
+                    .Sum();
+
+                employee.SetAttributeValue("totalSalary", totalSalary.ToString(CultureInfo.InvariantCulture));
+            }
+
+            doc.Save(outputPath);
         }
         catch (XsltException ex)
         {
